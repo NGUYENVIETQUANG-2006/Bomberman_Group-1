@@ -32,7 +32,7 @@ public class Game {
     public static final int HUD_HEIGHT = 48;
     public static final int WIDTH = COLS * GameMap.TILE_SIZE;
     public static final int HEIGHT = ROWS * GameMap.TILE_SIZE + HUD_HEIGHT;
-    private static final int MAX_LEVEL = 3;
+    private static final int MAX_LEVEL = 5;
     private static final int SNOWFLAKE_COUNT = 220;
     private static final double SNOW_AREA_HEIGHT = ROWS * GameMap.TILE_SIZE;
     private static final String LEVEL_PATH = "/maps/level%d.txt";

@@ -10,6 +10,7 @@ import model.movable.npc.*;
  * Bảng ký tự:
  *   '#' Wall          '*' Brick         'x' Portal
  *   '1' Grunt         '2' Juggernaut     '3' Ghost
+ *   '4' Maniac
  *   'h' Brick giấu Health   'c' Brick giấu Cooldown
  *   'f' Brick giấu Flame    's' Brick giấu Speed
  *   ' ' ô trống (cỏ)  -> trả về null
@@ -34,6 +35,7 @@ public class EntityFactory {
             case '1' -> new Grunt(x, y);
             case '2' -> new Juggernaut(x, y);
             case '3' -> new Ghost(x, y);
+            case '4' -> new Maniac(x, y);
 
             case ' ' -> null;
             default -> throw new IllegalArgumentException(

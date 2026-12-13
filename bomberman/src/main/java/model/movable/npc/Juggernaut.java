@@ -1,7 +1,7 @@
 package model.movable.npc;
 
-import java.util.ArrayDeque;
-import java.util.Queue;
+import java.util.Arrays;
+import java.util.PriorityQueue;
 
 import javafx.scene.image.Image;
 
@@ -11,7 +11,7 @@ import core.input.Direction;
 
 public class Juggernaut extends Enemy {
     private static final double SPEED = 100;
-    private static final int DETECT_RANGE = 5;
+    private static final int DETECT_RANGE = 3;
     private static final Image MOVING_IMAGE = new Image(Juggernaut.class.getResource("/animation/enemy2_animation/moving.gif").toExternalForm());
     private static final Image DEAD_IMAGE = new Image(Juggernaut.class.getResource("/animation/enemy2_animation/dead.png").toExternalForm());
 
@@ -33,48 +33,72 @@ public class Juggernaut extends Enemy {
             return null;
         }
 
-        Direction step = bfsFirstStep(sr, sc, tr, tc);
+        Direction step = ucsFirstStep(sr, sc, tr, tc);
         return step != null ? step : wander();
     }
 
-    private Direction bfsFirstStep(int sr, int sc, int tr, int tc) {
+    /** Uniform Cost Search: mỗi bước sang ô kế cận có chi phí bằng 1. */
+    private Direction ucsFirstStep(int sr, int sc, int tr, int tc) {
         int rows = map.getRows();
         int cols = map.getColumns();
-        int[][] dist = new int[rows][cols];
-        Direction[][] first = new Direction[rows][cols];
-        for (int[] row : dist) {
-            java.util.Arrays.fill(row, -1);
+        if (!map.inBounds(sr, sc) || !map.inBounds(tr, tc)) {
+            return null;
         }
 
-        Queue<int[]> queue = new ArrayDeque<>();
-        queue.add(new int[] {sr, sc});
-        dist[sr][sc] = 0;
+        int[][] cost = new int[rows][cols];
+        Direction[][] first = new Direction[rows][cols];
+        for (int[] row : cost) {
+            Arrays.fill(row, Integer.MAX_VALUE);
+        }
 
-        while (!queue.isEmpty()) {
-            int[] cur = queue.poll();
-            int r = cur[0];
-            int c = cur[1];
-            if (dist[r][c] >= DETECT_RANGE) {
+        PriorityQueue<Node> frontier = new PriorityQueue<>((a, b) -> Integer.compare(a.cost, b.cost));
+        cost[sr][sc] = 0;
+        frontier.add(new Node(sr, sc, 0));
+
+        while (!frontier.isEmpty()) {
+            Node current = frontier.poll();
+            int r = current.row;
+            int c = current.col;
+            if (current.cost != cost[r][c]) {
                 continue;
             }
+            if (r == tr && c == tc) {
+                return first[r][c];
+            }
+            if (current.cost >= DETECT_RANGE) {
+                continue;
+            }
+
             for (Direction d : Direction.values()) {
                 int nr = r + d.dy;
                 int nc = c + d.dx;
-                if (!map.inBounds(nr, nc) || dist[nr][nc] != -1) {
+                if (!map.inBounds(nr, nc)) {
                     continue;
                 }
                 boolean isTarget = nr == tr && nc == tc;
                 if (!isTarget && (map.isBlockedAt(nr, nc) || map.hasBombAt(nr, nc))) {
                     continue;
                 }
-                dist[nr][nc] = dist[r][c] + 1;
-                first[nr][nc] = (r == sr && c == sc) ? d : first[r][c];
-                if (isTarget) {
-                    return first[nr][nc];
+                int nextCost = current.cost + 1;
+                if (nextCost < cost[nr][nc]) {
+                    cost[nr][nc] = nextCost;
+                    first[nr][nc] = (r == sr && c == sc) ? d : first[r][c];
+                    frontier.add(new Node(nr, nc, nextCost));
                 }
-                queue.add(new int[] {nr, nc});
             }
         }
         return null;
+    }
+
+    private static final class Node {
+        private final int row;
+        private final int col;
+        private final int cost;
+
+        private Node(int row, int col, int cost) {
+            this.row = row;
+            this.col = col;
+            this.cost = cost;
+        }
     }
 }
