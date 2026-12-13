@@ -1,0 +1,171 @@
+classDiagram
+    direction LR
+
+    class App {
+        +start(Stage)
+        -startNewGame(playerName)
+        -showGame(save)
+    }
+    class Game {
+        -int level
+        -Player player
+        -GameMap map
+        -State state
+        -long elapsedNanos
+        +start()
+        +start(playerName)
+        +startSaved(save)
+        -update(dt)
+        -loadLevel()
+    }
+    class GameRenderer {
+        +render(map, player, level, elapsedNanos, state, countdown, pauseIndex)
+        +updateSnow(dt)
+        -drawHud(player, level, elapsedNanos)
+    }
+    class GameMap {
+        -Entity[][] tiles
+        -List~Enemy~ enemies
+        -List~Bomb~ bombs
+        -List~Flame~ flames
+        +inBounds(row, col) bool
+        +isBlockedAt(row, col) bool
+        +setPlayer(player)
+    }
+    class LevelLoader {
+        -EntityFactory factory
+        +load(resourcePath) GameMap
+    }
+    class EntityFactory {
+        +create(symbol, row, col) Entity
+    }
+
+    class Entity {
+        #double x
+        #double y
+        +update(dt)*
+        +render(gc)
+        +onFlameHit()
+        +getRow() int
+        +getCol() int
+    }
+    class GameCharacter {
+        #double speed
+        #Direction direction
+        #GameMap map
+        -boolean alive
+        +move(dx, dy, map)
+        +collisionDetect(x, y, map) bool
+        +kill()
+    }
+    class Player {
+        -int health
+        -int score
+        -int blastRange
+        -double bombCooldown
+        +update(dt)
+        +restoreState(...)
+        +addScore(points)
+    }
+    class Enemy {
+        #Random random
+        +targetSearch(player)* Direction
+        +update(dt)
+        #wander() Direction
+        +markScoreAwarded() bool
+    }
+    class Grunt {
+        +targetSearch(player) Direction
+    }
+    class Juggernaut {
+        +targetSearch(player) Direction
+    }
+    class Ghost {
+        -int DETECT_RANGE
+        +targetSearch(player) Direction
+        -bfsFirstStep(...) Direction
+        #canEnter(direction) bool
+    }
+    class Maniac {
+        -double bombCooldown
+        +targetSearch(player) Direction
+        +update(dt)
+        -aStarFirstStep(...) Direction
+    }
+
+    class Item {
+        +applyTo(player)*
+    }
+    class SpeedItem {
+        +applyTo(player)
+    }
+    class HealthItem {
+        +applyTo(player)
+    }
+    class FlameItem {
+        +applyTo(player)
+    }
+    class CooldownItem {
+        +applyTo(player)
+    }
+    class Wall
+    class Brick {
+        -Item drop
+        -boolean destroyed
+        +destroy()
+        +getDrop() Item
+    }
+    class Portal
+    class Ice
+    class Bomb {
+        -int blastRange
+        -double timer
+        +explode(map) List~Flame~
+        +isReadyToExplode() bool
+    }
+    class Flame {
+        -GameMap map
+        +update(dt)
+    }
+    class Direction {
+        <<enumeration>>
+        UP
+        DOWN
+        LEFT
+        RIGHT
+    }
+
+    Entity <|-- GameCharacter
+    Entity <|-- Item
+    Entity <|-- Wall
+    Entity <|-- Brick
+    Entity <|-- Portal
+    Entity <|-- Ice
+    Entity <|-- Bomb
+    Entity <|-- Flame
+    GameCharacter <|-- Player
+    GameCharacter <|-- Enemy
+    Enemy <|-- Grunt
+    Enemy <|-- Juggernaut
+    Enemy <|-- Ghost
+    Enemy <|-- Maniac
+    Item <|-- SpeedItem
+    Item <|-- HealthItem
+    Item <|-- FlameItem
+    Item <|-- CooldownItem
+
+    App ..> Game : creates
+    Game --> GameRenderer : renders through
+    Game --> GameMap : manages
+    Game --> LevelLoader : loads levels
+    LevelLoader --> EntityFactory : creates entities
+    GameMap o-- Entity : tiles
+    GameMap o-- Enemy : enemies
+    GameMap o-- Bomb : bombs
+    GameMap o-- Flame : flames
+    GameCharacter --> GameMap : collides with
+    GameCharacter --> Direction : moves in
+    Brick o-- Item : optional drop
+    Bomb ..> GameMap : explodes on
+    Bomb ..> Flame : creates
+    Item ..> Player : upgrades

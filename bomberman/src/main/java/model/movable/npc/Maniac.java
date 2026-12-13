@@ -35,7 +35,9 @@ public class Maniac extends Enemy {
     public void update(double dt) {
         super.update(dt);
         bombCooldown = Math.max(0, bombCooldown - dt);
-        Player player = map == null ? null : map.getPlayer();
+        Player player = map == null ? null : map.getPlayers().stream().filter(Player::isAlive)
+                .min(Comparator.comparingDouble(p -> distanceTo(p)))
+                .orElse(map.getPlayer());
         if (isAlive() && player != null && player.isAlive()
                 && Math.abs(getRow() - player.getRow()) + Math.abs(getCol() - player.getCol()) <= BOMB_TRIGGER_DISTANCE
                 && bombCooldown <= 0 && !map.hasBombAt(getRow(), getCol())) {
@@ -82,6 +84,12 @@ public class Maniac extends Enemy {
 
     private int heuristic(int row, int col, int targetRow, int targetCol) {
         return Math.abs(row - targetRow) + Math.abs(col - targetCol);
+    }
+
+    private double distanceTo(Player player) {
+        double dx = getX() - player.getX();
+        double dy = getY() - player.getY();
+        return dx * dx + dy * dy;
     }
 
     private static final class Node {

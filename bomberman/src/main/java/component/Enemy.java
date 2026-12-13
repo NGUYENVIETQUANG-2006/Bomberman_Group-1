@@ -56,7 +56,10 @@ public abstract class Enemy extends GameCharacter {
         double remaining = speed * dt;
         while (remaining > 0) {
             if (!moving) {
-                Direction d = targetSearch(map.getPlayer());
+                Player target = map.getPlayers().stream().filter(Player::isAlive)
+                        .min((a, b) -> Double.compare(distanceTo(a), distanceTo(b)))
+                        .orElse(map.getPlayer());
+                Direction d = target == null ? wander() : targetSearch(target);
                 if (d == null || !canEnter(d)) {
                     break;
                 }
@@ -97,10 +100,17 @@ public abstract class Enemy extends GameCharacter {
     }
 
     private void killPlayerIfTouching() {
-        Player p = map.getPlayer();
-        if (p != null && p.isAlive() && Math.abs(x - p.getX()) < TOUCH_DISTANCE && Math.abs(y - p.getY()) < TOUCH_DISTANCE) {
-            p.kill();
+        for (Player p : map.getPlayers()) {
+            if (p.isAlive() && Math.abs(x - p.getX()) < TOUCH_DISTANCE && Math.abs(y - p.getY()) < TOUCH_DISTANCE) {
+                p.kill();
+            }
         }
+    }
+
+    private double distanceTo(Player player) {
+        double dx = x - player.getX();
+        double dy = y - player.getY();
+        return dx * dx + dy * dy;
     }
 
     protected boolean canEnter(Direction d) {
