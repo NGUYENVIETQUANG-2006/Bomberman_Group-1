@@ -28,6 +28,9 @@ public class Game {
     private static final String LEVEL_PATH = "/maps/level%d.txt";
     private static final int GRUNT_SCORE = 100;
     private static final int JUGGERNAUT_SCORE = 300;
+    private static final int GHOST_SCORE = 200;
+    private static final int MANIAC_SCORE = 500;
+    private static final int NO_ITEM_LEVEL_BONUS = 500;
     private static final double MAX_DT = 0.05;
     private static final double COUNTDOWN_SECONDS = 3.0;
     enum State { COUNTDOWN, PLAYING, PAUSED, GAME_OVER, VICTORY }
@@ -48,6 +51,7 @@ public class Game {
     private static final double PAUSE_ITEM_H = 44;
     private static final double PAUSE_ITEM_W = 320;
     private boolean scoreRecorded;
+    private boolean itemCollectedThisLevel;
     private long elapsedNanos;
     private String playerName = "Người chơi";
     private double countdownRemaining;
@@ -133,6 +137,7 @@ public class Game {
             player.setPosition(px, py);
         }
         map.setPlayer(player);
+        itemCollectedThisLevel = false;
     }
 
     private void nextLevel() {
@@ -223,6 +228,10 @@ public class Game {
                         player.addScore(GRUNT_SCORE);
                     } else if (e instanceof Juggernaut) {
                         player.addScore(JUGGERNAUT_SCORE);
+                    } else if (e instanceof Ghost) {
+                        player.addScore(GHOST_SCORE);
+                    } else if (e instanceof Maniac) {
+                        player.addScore(MANIAC_SCORE);
                     }
                 }
             }
@@ -236,6 +245,7 @@ public class Game {
         if (map.getTile(r, c) instanceof Item item) {
             item.applyTo(player);
             map.removeTile(r, c);
+            itemCollectedThisLevel = true;
         }
     }
 
@@ -249,6 +259,9 @@ public class Game {
         }
         boolean onPortal = map.getTile(player.getRow(), player.getCol()) instanceof Portal;
         if (onPortal && map.getEnemies().isEmpty()) {
+            if (!itemCollectedThisLevel) {
+                player.addScore(NO_ITEM_LEVEL_BONUS);
+            }
             nextLevel();
             if (state == State.VICTORY) recordScore();
         }

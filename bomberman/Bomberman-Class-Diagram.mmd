@@ -2,19 +2,26 @@ classDiagram
     direction LR
 
     class MainMenu {
-        +TextField playerName
-        +startNewGame(playerName)
+        -Consumer~String~ onPlay
     }
     class App {
         -KeysBinding keys
         +start(Stage)
+        -startNewGame(playerName)
         -startGame(save, playerName)
     }
     class Game {
+        -InputHandler input
+        -KeysBinding keys
+        -LevelLoader loader
         -Player player
+        -GameRenderer renderer
         -String playerName
         -GameMap map
         -State state
+        -boolean itemCollectedThisLevel
+        -scores: Grunt 100, Juggernaut 300, Ghost 200, Maniac 500
+        -no-item level bonus: 500
         +start(playerName)
         +startSaved(save)
         -loadLevel()
@@ -42,6 +49,7 @@ classDiagram
         -List~Enemy~ enemies
         -List~Bomb~ bombs
         -List~Flame~ flames
+        -Player player
         +setPlayer(player)
         +isBlockedAt(row, col) bool
     }
@@ -51,6 +59,17 @@ classDiagram
     }
     class EntityFactory {
         +create(symbol, row, col) Entity
+    }
+    class AudioManager {
+        +playMenuMusic()
+        +playLevelMusic(level)
+        +playEffect(effect)
+        +stopMusic()
+    }
+    class GameStorage {
+        +load() Save
+        +save(save)
+        +recordScore(name, score, elapsed)
     }
 
     class Entity {
@@ -83,7 +102,6 @@ classDiagram
         #Random random
         +targetSearch(player)* Direction
         +update(dt)
-        -distanceTo(player) double
         #wander() Direction
     }
     class Grunt {
@@ -160,14 +178,17 @@ classDiagram
     Item <|-- FlameItem
     Item <|-- CooldownItem
 
-    MainMenu ..> App : submits player name
+    MainMenu ..> App : starts new game with player name
     App ..> Game : creates game
     Game --> GameRenderer : renders player
     Game --> GameMap : manages level
-    Player ..> InputHandler : reads controls
-    Game --> KeysBinding : P1 settings
+    Game --> Player : controls
+    Game --> InputHandler : reads input
     Player --> KeysBinding : configured controls
+    Player --> InputHandler : reads keyboard
     Game --> LevelLoader : loads levels
+    Game --> AudioManager : plays audio
+    Game --> GameStorage : saves and scores
     LevelLoader --> EntityFactory : creates entities
     GameMap "1" o-- "1" Player : player
     GameMap o-- Entity : tiles
