@@ -66,15 +66,15 @@ public class App extends Application {
         resolution = selected;
     }
 
-    private void startNewGame(String[] playerNames, int playerCount) {
-        startGame(null, playerNames, playerCount);
+    private void startNewGame(String playerName) {
+        startGame(null, playerName);
     }
 
     private void showGame(GameStorage.Save savedGame) {
-        startGame(savedGame, new String[] {savedGame.playerName(), "Người chơi 2"}, 1);
+        startGame(savedGame, savedGame.playerName());
     }
 
-    private void startGame(GameStorage.Save savedGame, String[] playerNames, int playerCount) {
+    private void startGame(GameStorage.Save savedGame, String playerName) {
         AudioManager.stopMusic();
         Canvas canvas = new Canvas(Game.WIDTH, Game.HEIGHT);
         Pane gameRoot = new Pane(canvas);
@@ -85,12 +85,12 @@ public class App extends Application {
         InputHandler input = new InputHandler();
         input.attach(scene);
 
-        Game game = new Game(canvas, input, keys, playerCount);
+        Game game = new Game(canvas, input, keys);
         game.setOnExit(this::showMainMenu);
 
         stage.setScene(scene);
         stage.sizeToScene();
-        if (savedGame == null) game.start(playerNames[0], playerNames[1]); else game.startSaved(savedGame);
+        if (savedGame == null) game.start(playerName); else game.startSaved(savedGame);
     }
 
     private void show(Parent root) {

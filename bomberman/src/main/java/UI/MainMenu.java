@@ -2,13 +2,12 @@ package UI;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 import javafx.geometry.Pos;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -21,7 +20,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public class MainMenu extends StackPane {
-    public MainMenu(BiConsumer<String[], Integer> onPlay, Runnable onContinue, Runnable onScores, Runnable onSettings, Runnable onQuit) {
+    public MainMenu(Consumer<String> onPlay, Runnable onContinue, Runnable onScores, Runnable onSettings, Runnable onQuit) {
         Image backgroundImage = new Image(MainMenu.class.getResource("/picture/Front/game background, Kai Ouyang.jpg").toExternalForm());
         setBackground(new Background(new BackgroundImage(
                 backgroundImage,
@@ -50,22 +49,6 @@ public class MainMenu extends StackPane {
         playerName.setPromptText("Tên người chơi");
         playerName.setMaxWidth(240);
         playerName.setStyle("-fx-font-size: 18px;");
-        Label secondNamePrompt = new Label("Tên người chơi 2");
-        secondNamePrompt.setStyle("-fx-font-size: 18px; -fx-text-fill: white;");
-        TextField secondPlayerName = new TextField("Người chơi 2");
-        secondPlayerName.setPromptText("Tên người chơi 2");
-        secondPlayerName.setMaxWidth(240);
-        secondPlayerName.setStyle("-fx-font-size: 18px;");
-        ComboBox<Integer> playerCount = new ComboBox<>();
-        playerCount.getItems().setAll(1, 2);
-        playerCount.setValue(1);
-        playerCount.setPrefWidth(240);
-        playerCount.setPromptText("Số người chơi");
-        playerCount.setOnAction(e -> {
-            boolean twoPlayers = Integer.valueOf(2).equals(playerCount.getValue());
-            setVisibleAndManaged(secondNamePrompt, twoPlayers);
-            setVisibleAndManaged(secondPlayerName, twoPlayers);
-        });
 
         List<Button> mainButtons = new ArrayList<>();
         Button playButton = menuButton("Chơi mới", () -> {});
@@ -75,28 +58,15 @@ public class MainMenu extends StackPane {
         mainButtons.add(menuButton("Cài đặt", onSettings));
         mainButtons.add(menuButton("Thoát", onQuit));
 
-        Label countPrompt = new Label("Số người chơi");
-        countPrompt.setStyle("-fx-font-size: 18px; -fx-text-fill: white;");
-        Button startButton = menuButton("Bắt đầu", () -> onPlay.accept(
-                new String[] {playerName.getText(), secondPlayerName.getText()}, playerCount.getValue()));
+        Button startButton = menuButton("Bắt đầu", () -> onPlay.accept(playerName.getText()));
         Button backButton = menuButton("Quay lại", () -> {});
-        backButton.setOnAction(e -> showMainOptions(mainButtons, namePrompt, playerName, countPrompt, playerCount,
-                secondNamePrompt, secondPlayerName, startButton, backButton));
-        playButton.setOnAction(e -> showNameEntry(mainButtons, namePrompt, playerName, countPrompt, playerCount,
-                secondNamePrompt, secondPlayerName, startButton, backButton));
+        backButton.setOnAction(e -> showMainOptions(mainButtons, namePrompt, playerName, startButton, backButton));
+        playButton.setOnAction(e -> showNameEntry(mainButtons, namePrompt, playerName, startButton, backButton));
 
         namePrompt.setVisible(false);
         namePrompt.setManaged(false);
         playerName.setVisible(false);
         playerName.setManaged(false);
-        secondNamePrompt.setVisible(false);
-        secondNamePrompt.setManaged(false);
-        secondPlayerName.setVisible(false);
-        secondPlayerName.setManaged(false);
-        countPrompt.setVisible(false);
-        countPrompt.setManaged(false);
-        playerCount.setVisible(false);
-        playerCount.setManaged(false);
         startButton.setVisible(false);
         startButton.setManaged(false);
         backButton.setVisible(false);
@@ -104,38 +74,24 @@ public class MainMenu extends StackPane {
 
         menu.getChildren().add(title);
         menu.getChildren().addAll(mainButtons);
-        menu.getChildren().addAll(namePrompt, playerName, countPrompt, playerCount,
-                secondNamePrompt, secondPlayerName, startButton, backButton);
+        menu.getChildren().addAll(namePrompt, playerName, startButton, backButton);
         getChildren().addAll(menu, bomberman);
     }
 
-    private void showNameEntry(List<Button> mainButtons, Label prompt, TextField playerName, Label countPrompt,
-                               ComboBox<Integer> playerCount, Label secondNamePrompt, TextField secondPlayerName,
-                               Button startButton, Button backButton) {
+    private void showNameEntry(List<Button> mainButtons, Label prompt, TextField playerName, Button startButton, Button backButton) {
         mainButtons.forEach(button -> setVisibleAndManaged(button, false));
         setVisibleAndManaged(prompt, true);
         setVisibleAndManaged(playerName, true);
-        setVisibleAndManaged(countPrompt, true);
-        setVisibleAndManaged(playerCount, true);
-        boolean twoPlayers = Integer.valueOf(2).equals(playerCount.getValue());
-        setVisibleAndManaged(secondNamePrompt, twoPlayers);
-        setVisibleAndManaged(secondPlayerName, twoPlayers);
         setVisibleAndManaged(startButton, true);
         setVisibleAndManaged(backButton, true);
         playerName.requestFocus();
         playerName.selectAll();
     }
 
-    private void showMainOptions(List<Button> mainButtons, Label prompt, TextField playerName, Label countPrompt,
-                                 ComboBox<Integer> playerCount, Label secondNamePrompt, TextField secondPlayerName,
-                                 Button startButton, Button backButton) {
+    private void showMainOptions(List<Button> mainButtons, Label prompt, TextField playerName, Button startButton, Button backButton) {
         mainButtons.forEach(button -> setVisibleAndManaged(button, true));
         setVisibleAndManaged(prompt, false);
         setVisibleAndManaged(playerName, false);
-        setVisibleAndManaged(countPrompt, false);
-        setVisibleAndManaged(playerCount, false);
-        setVisibleAndManaged(secondNamePrompt, false);
-        setVisibleAndManaged(secondPlayerName, false);
         setVisibleAndManaged(startButton, false);
         setVisibleAndManaged(backButton, false);
     }

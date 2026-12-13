@@ -1,7 +1,6 @@
 package core;
 
 import java.util.Random;
-import java.util.List;
 import component.*;
 import core.map.GameMap;
 import model.item.*;
@@ -28,22 +27,14 @@ final class GameRenderer {
     private final Snowflake[] snowflakes = new Snowflake[SNOWFLAKE_COUNT];
     private final Random weatherRandom = new Random();
     GameRenderer(Canvas canvas) { this.canvas = canvas; this.gc = canvas.getGraphicsContext2D(); initializeSnow(); }
-    void render(GameMap map, List<Player> players, List<String> playerNames, int level, long elapsedNanos, Game.State state, double countdownRemaining, int pauseIndex) {
+    void render(GameMap map, Player player, int level, long elapsedNanos, Game.State state, double countdownRemaining, int pauseIndex) {
         double scaleX = canvas.getWidth() / Game.WIDTH, scaleY = canvas.getHeight() / Game.HEIGHT;
         gc.save(); gc.setTransform(1, 0, 0, 1, 0, 0); gc.scale(scaleX, scaleY);
         int tile = GameMap.TILE_SIZE; gc.setFill(Color.web("#2e7d32")); gc.fillRect(0, 0, Game.WIDTH, Game.ROWS * tile);
         for (int r=0; r<map.getRows(); r++) for (int col=0; col<map.getColumns(); col++) { Entity e=map.getTile(r,col); if(e!=null) draw(e); }
         map.getFlames().forEach(this::draw); map.getBombs().forEach(this::draw); map.getEnemies().forEach(this::draw);
-        for (int i = 0; i < players.size(); i++) {
-            Player player = players.get(i);
-            if (!player.isAlive()) continue;
-            draw(player);
-            gc.setFill(Color.WHITE);
-            gc.setFont(Font.font("Arial", FontWeight.BOLD, 10));
-            gc.setTextAlign(TextAlignment.CENTER);
-            gc.fillText(playerNames.get(i), player.getX() + GameMap.TILE_SIZE / 2.0, player.getY() + 8);
-        }
-        drawSnow(); drawHud(players.get(0), level, elapsedNanos);
+        if (player.isAlive()) draw(player);
+        drawSnow(); drawHud(player, level, elapsedNanos);
         if(state==Game.State.PAUSED) drawPauseMenu(pauseIndex); else if(state==Game.State.COUNTDOWN) drawCountdown(countdownRemaining); else if(state!=Game.State.PLAYING) drawOverlay(player,state,elapsedNanos);
         gc.restore();
     }

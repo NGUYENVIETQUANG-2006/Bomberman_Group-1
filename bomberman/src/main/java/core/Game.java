@@ -3,7 +3,6 @@ package core;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
-import java.util.List;
 
 import component.*;
 import core.input.*;
@@ -39,8 +38,6 @@ public class Game {
     private final AnimationTimer timer;
     private GameMap map;
     private Player player;
-    private Player player2;
-    private final int playerCount;
     private int level = 1;
     private State state;
     private final KeysBinding keys;
@@ -53,15 +50,13 @@ public class Game {
     private boolean scoreRecorded;
     private long elapsedNanos;
     private String playerName = "Người chơi";
-    private String playerName2 = "Người chơi 2";
     private double countdownRemaining;
 
-    public Game(Canvas canvas, InputHandler input, KeysBinding keys, int playerCount) {
+    public Game(Canvas canvas, InputHandler input, KeysBinding keys) {
         this.canvas = canvas;
         this.renderer = new GameRenderer(canvas);
         this.input = input;
         this.keys = keys;
-        this.playerCount = playerCount == 2 ? 2 : 1;
         this.timer = new AnimationTimer() {
             private long last = 0;
 
@@ -96,12 +91,7 @@ public class Game {
     }
 
     public void start(String playerName) {
-        start(playerName, "Người chơi 2");
-    }
-
-    public void start(String playerName, String playerName2) {
         this.playerName = playerName == null || playerName.isBlank() ? "Người chơi" : playerName.trim();
-        this.playerName2 = playerName2 == null || playerName2.isBlank() ? "Người chơi 2" : playerName2.trim();
         start();
     }
 
@@ -113,7 +103,6 @@ public class Game {
         player.restoreState(save.health(), save.score(), save.speed(), save.blastRange(), save.bombCooldown());
         elapsedNanos = Math.max(0, save.elapsedMillis()) * 1_000_000L;
         playerName = save.playerName() == null || save.playerName().isBlank() ? "Người chơi" : save.playerName();
-        playerName2 = "Người chơi 2";
         scoreRecorded = false;
         timer.start();
     }
@@ -121,7 +110,6 @@ public class Game {
     private void startNewGame() {
         level = 1;
         player = null;
-        player2 = null;
         beginCountdown();
         scoreRecorded = false;
         elapsedNanos = 0;
@@ -145,27 +133,6 @@ public class Game {
             player.setPosition(px, py);
         }
         map.setPlayer(player);
-        if (playerCount == 2) {
-            KeysBinding secondKeys = new KeysBinding(KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.F);
-            double[] spawn = findSecondSpawn(map, px, py);
-            if (player2 == null) player2 = new Player(spawn[0], spawn[1], input, secondKeys);
-            else player2.setPosition(spawn[0], spawn[1]);
-            map.addPlayer(player2);
-        }
-    }
-
-    private double[] findSecondSpawn(GameMap map, double x, double y) {
-        int startRow = map.getPlayerSpawnRow(), startCol = map.getPlayerSpawnCol();
-        for (int radius = 1; radius < Math.max(map.getRows(), map.getColumns()); radius++) {
-            for (int r = Math.max(0, startRow-radius); r <= Math.min(map.getRows()-1, startRow+radius); r++) {
-                for (int c = Math.max(0, startCol-radius); c <= Math.min(map.getColumns()-1, startCol+radius); c++) {
-                    if ((r != startRow || c != startCol) && !map.isBlockedAt(r,c) && map.getTile(r,c) == null) {
-                        return new double[] {c * GameMap.TILE_SIZE, r * GameMap.TILE_SIZE};
-                    }
-                }
-            }
-        }
-        return new double[] {x + GameMap.TILE_SIZE, y};
     }
 
     private void nextLevel() {
@@ -215,7 +182,6 @@ public class Game {
         elapsedNanos += (long) (dt * 1_000_000_000L);
         int healthBeforeUpdate = player.getHealth();
         player.update(dt);
-        if (player2 != null && player2.isAlive()) player2.update(dt);
         for (Enemy e : new ArrayList<>(map.getEnemies())) {
             e.update(dt);
         }
@@ -265,35 +231,31 @@ public class Game {
     }
 
     private void pickUpItem() {
-        for (Player current : map.getPlayers()) {
-            if (!current.isAlive()) continue;
-            int r = current.getRow(), c = current.getCol();
-            if (map.getTile(r, c) instanceof Item item) {
-                item.applyTo(current);
-                map.removeTile(r, c);
-            }
+        if (!player.isAlive()) return;
+        int r = player.getRow(), c = player.getCol();
+        if (map.getTile(r, c) instanceof Item item) {
+            item.applyTo(player);
+            map.removeTile(r, c);
         }
     }
 
     private void checkEndConditions() {
-        if (map.getPlayers().stream().noneMatch(Player::isAlive)) {
+        if (!player.isAlive()) {
             state = State.GAME_OVER;
             AudioManager.stopMusic();
             AudioManager.playEffect(AudioManager.Effect.GAME_OVER);
             recordScore();
             return;
         }
-        boolean allPlayersOnPortal = !map.getPlayers().isEmpty()
-                && map.getPlayers().stream().allMatch(p -> p.isAlive()
-                        && map.getTile(p.getRow(), p.getCol()) instanceof Portal);
-        if (allPlayersOnPortal && map.getEnemies().isEmpty()) {
+        boolean onPortal = map.getTile(player.getRow(), player.getCol()) instanceof Portal;
+        if (onPortal && map.getEnemies().isEmpty()) {
             nextLevel();
             if (state == State.VICTORY) recordScore();
         }
     }
 
     private void render() {
-        renderer.render(map, map.getPlayers(), List.of(playerName, playerName2), level, elapsedNanos, state, countdownRemaining, pauseIndex);
+        renderer.render(map, player, level, elapsedNanos, state, countdownRemaining, pauseIndex);
     }
 
     private void beginCountdown() {

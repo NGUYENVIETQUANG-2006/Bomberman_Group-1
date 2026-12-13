@@ -1,36 +1,49 @@
 classDiagram
     direction LR
 
+    class MainMenu {
+        +TextField playerName
+        +startNewGame(playerName)
+    }
     class App {
+        -KeysBinding keys
         +start(Stage)
-        -startNewGame(playerName)
-        -showGame(save)
+        -startGame(save, playerName)
     }
     class Game {
-        -int level
         -Player player
+        -String playerName
         -GameMap map
         -State state
-        -long elapsedNanos
-        +start()
         +start(playerName)
         +startSaved(save)
-        -update(dt)
         -loadLevel()
+        -update(dt)
+        -checkEndConditions()
     }
     class GameRenderer {
-        +render(map, player, level, elapsedNanos, state, countdown, pauseIndex)
+        +render(map, player, ...)
         +updateSnow(dt)
         -drawHud(player, level, elapsedNanos)
+    }
+    class InputHandler {
+        +attach(scene)
+        +isDown(key) bool
+        +wasPressed(key) bool
+    }
+    class KeysBinding {
+        -Map~Action, KeyCode~ keys
+        +get(action) KeyCode
+        +load(file)
+        +save(file)
     }
     class GameMap {
         -Entity[][] tiles
         -List~Enemy~ enemies
         -List~Bomb~ bombs
         -List~Flame~ flames
-        +inBounds(row, col) bool
-        +isBlockedAt(row, col) bool
         +setPlayer(player)
+        +isBlockedAt(row, col) bool
     }
     class LevelLoader {
         -EntityFactory factory
@@ -46,8 +59,6 @@ classDiagram
         +update(dt)*
         +render(gc)
         +onFlameHit()
-        +getRow() int
-        +getCol() int
     }
     class GameCharacter {
         #double speed
@@ -63,16 +74,17 @@ classDiagram
         -int score
         -int blastRange
         -double bombCooldown
+        -InputHandler control
+        -KeysBinding keys
         +update(dt)
         +restoreState(...)
-        +addScore(points)
     }
     class Enemy {
         #Random random
         +targetSearch(player)* Direction
         +update(dt)
+        -distanceTo(player) double
         #wander() Direction
-        +markScoreAwarded() bool
     }
     class Grunt {
         +targetSearch(player) Direction
@@ -81,7 +93,6 @@ classDiagram
         +targetSearch(player) Direction
     }
     class Ghost {
-        -int DETECT_RANGE
         +targetSearch(player) Direction
         -bfsFirstStep(...) Direction
         #canEnter(direction) bool
@@ -92,7 +103,6 @@ classDiagram
         +update(dt)
         -aStarFirstStep(...) Direction
     }
-
     class Item {
         +applyTo(player)*
     }
@@ -111,17 +121,13 @@ classDiagram
     class Wall
     class Brick {
         -Item drop
-        -boolean destroyed
         +destroy()
-        +getDrop() Item
     }
     class Portal
     class Ice
     class Bomb {
         -int blastRange
-        -double timer
         +explode(map) List~Flame~
-        +isReadyToExplode() bool
     }
     class Flame {
         -GameMap map
@@ -154,18 +160,26 @@ classDiagram
     Item <|-- FlameItem
     Item <|-- CooldownItem
 
-    App ..> Game : creates
-    Game --> GameRenderer : renders through
-    Game --> GameMap : manages
+    MainMenu ..> App : submits player name
+    App ..> Game : creates game
+    Game --> GameRenderer : renders player
+    Game --> GameMap : manages level
+    Player ..> InputHandler : reads controls
+    Game --> KeysBinding : P1 settings
+    Player --> KeysBinding : configured controls
     Game --> LevelLoader : loads levels
     LevelLoader --> EntityFactory : creates entities
+    GameMap "1" o-- "1" Player : player
     GameMap o-- Entity : tiles
     GameMap o-- Enemy : enemies
     GameMap o-- Bomb : bombs
     GameMap o-- Flame : flames
-    GameCharacter --> GameMap : collides with
-    GameCharacter --> Direction : moves in
+    GameCharacter --> GameMap : collision
+    GameCharacter --> Direction : movement
+    Enemy ..> Player : targets player
     Brick o-- Item : optional drop
     Bomb ..> GameMap : explodes on
     Bomb ..> Flame : creates
+    Flame ..> Player : damages player
     Item ..> Player : upgrades
+    Game ..> Portal : advances when player touches

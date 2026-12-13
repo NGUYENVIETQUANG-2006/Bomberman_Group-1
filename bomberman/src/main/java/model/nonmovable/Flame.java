@@ -80,10 +80,9 @@ public class Flame extends Entity {
         int r = getRow();
         int c = getCol();
 
-        for (Player player : map.getPlayers()) {
-            if (player.isAlive() && player.getRow() == r && player.getCol() == c) {
-                player.onFlameHit();
-            }
+        Player player = map.getPlayer();
+        if (player != null && player.isAlive() && player.getRow() == r && player.getCol() == c) {
+            player.onFlameHit();
         }
 
         for (Enemy enemy : map.getEnemies()) {

@@ -24,7 +24,6 @@ public class GameMap {
     private int playerSpawnCol;
 
     private Player player;
-    private final List<Player> players = new ArrayList<>();
 
     public GameMap(int rows, int columns) {
         this.rows = rows;
@@ -81,16 +80,9 @@ public class GameMap {
 
     public void setPlayer(Player p) {
         this.player = p;
-        players.clear();
-        players.add(p);
-        p.setMap(this);
-    }
-    public void addPlayer(Player p) {
-        if (!players.contains(p)) players.add(p);
         p.setMap(this);
     }
     public Player getPlayer() { return player; }
-    public List<Player> getPlayers() { return players; }
 
     public int getPlayerSpawnRow() { return playerSpawnRow; }
     public int getPlayerSpawnCol() { return playerSpawnCol; }
