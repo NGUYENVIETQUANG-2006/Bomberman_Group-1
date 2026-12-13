@@ -6,6 +6,7 @@ import java.util.Queue;
 
 import component.Enemy;
 import core.input.Direction;
+import model.nonmovable.Wall;
 import model.movable.Player;
 
 /** An enemy that wanders through walls and bricks, but still avoids bombs and map edges. */
@@ -59,7 +60,8 @@ public class Ghost extends Enemy {
             for (Direction direction : Direction.values()) {
                 int nr = r + direction.dy;
                 int nc = c + direction.dx;
-                if (!map.inBounds(nr, nc) || distance[nr][nc] != -1) {
+                if (!map.inBounds(nr, nc) || distance[nr][nc] != -1
+                        || map.getTile(nr, nc) instanceof Wall) {
                     continue;
                 }
                 boolean target = nr == tr && nc == tc;
@@ -82,6 +84,8 @@ public class Ghost extends Enemy {
     protected boolean canEnter(Direction direction) {
         int row = getRow() + direction.dy;
         int column = getCol() + direction.dx;
-        return map.inBounds(row, column) && !map.hasBombAt(row, column);
+        return map.inBounds(row, column)
+                && !(map.getTile(row, column) instanceof Wall)
+                && !map.hasBombAt(row, column);
     }
 }

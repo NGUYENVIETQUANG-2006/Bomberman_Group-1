@@ -23,7 +23,7 @@ public class EntityFactory {
 
         return switch (symbol) {
             case '#' -> new Wall(x, y);
-            case '*' -> new Ice(x, y);
+            case '*' -> new Brick(x, y);
             case 'x' -> new Portal(x, y);
             case 'i' -> new Ice(x, y);
 
