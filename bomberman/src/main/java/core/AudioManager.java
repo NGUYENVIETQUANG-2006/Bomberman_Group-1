@@ -42,11 +42,12 @@ public final class AudioManager {
     }
 
     public static void playLevelMusic(int level) {
-        if (level < 1 || level > LEVEL_MUSIC.length) {
+        if (level < 1 || level > 5) {
             stopMusic();
             return;
         }
-        playMusic(LEVEL_MUSIC[level - 1]);
+        int musicIndex = Math.min(level, LEVEL_MUSIC.length) - 1;
+        playMusic(LEVEL_MUSIC[musicIndex]);
     }
 
     public static void playEffect(Effect effect) {

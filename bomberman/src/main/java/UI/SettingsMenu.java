@@ -15,9 +15,10 @@ import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
  
-public class SettingsMenu extends VBox {
+public class SettingsMenu extends StackPane {
     private final KeysBinding keys;
     private final DisplayResolution initialResolution;
     private final ComboBox<DisplayResolution> resolutionSelector = new ComboBox<>();
@@ -31,13 +32,13 @@ public class SettingsMenu extends VBox {
                         Consumer<DisplayResolution> onResolutionChanged, Runnable onBack) {
         this.keys = keys;
         this.initialResolution = resolution;
-        setAlignment(Pos.CENTER);
-        setSpacing(14);
-        setStyle("-fx-background-color: #1b5e20;");
+        setBackground(MainMenu.createMenuBackground());
+        VBox content = new VBox(14);
+        content.setAlignment(Pos.CENTER);
  
         Label title = new Label("CÀI ĐẶT");
         title.setStyle("-fx-font-size: 44px; -fx-font-weight: bold; -fx-text-fill: white;");
-        getChildren().add(title);
+        content.getChildren().add(title);
 
         VBox displaySection = new VBox(14);
         displaySection.setAlignment(Pos.TOP_CENTER);
@@ -77,7 +78,7 @@ public class SettingsMenu extends VBox {
 
         HBox sections = new HBox(20, displaySection, controlsSection);
         sections.setAlignment(Pos.CENTER);
-        getChildren().add(sections);
+        content.getChildren().add(sections);
  
         message.setStyle("-fx-font-size: 16px; -fx-text-fill: #ffeb3b;");
         message.setMinHeight(24);
@@ -91,7 +92,8 @@ public class SettingsMenu extends VBox {
         Button back = MainMenu.menuButton("Lưu và quay lại", () -> saveAndBack(saveFile, onResolutionChanged, onBack));
         HBox actions = new HBox(16, reset, back);
         actions.setAlignment(Pos.CENTER);
-        getChildren().addAll(message, actions);
+        content.getChildren().addAll(message, actions);
+        getChildren().addAll(content, MainMenu.createBombermanDecoration());
 
         addEventFilter(KeyEvent.KEY_PRESSED, this::onKeyPressed);
  

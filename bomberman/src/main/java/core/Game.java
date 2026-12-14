@@ -112,6 +112,7 @@ public class Game {
     }
 
     private void startNewGame() {
+        AudioManager.stopAll();
         level = 1;
         player = null;
         beginCountdown();
@@ -258,7 +259,7 @@ public class Game {
             return;
         }
         boolean onPortal = map.getTile(player.getRow(), player.getCol()) instanceof Portal;
-        if (onPortal && map.getEnemies().isEmpty()) {
+        if (onPortal) {
             if (!itemCollectedThisLevel) {
                 player.addScore(NO_ITEM_LEVEL_BONUS);
             }
@@ -304,6 +305,7 @@ public class Game {
 
     private void exitToMenu() {
         stop();
+        AudioManager.stopAll();
         if (onExit != null) {
             onExit.run();
         }

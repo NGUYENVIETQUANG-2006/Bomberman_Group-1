@@ -21,13 +21,7 @@ import javafx.scene.layout.VBox;
 
 public class MainMenu extends StackPane {
     public MainMenu(Consumer<String> onPlay, Runnable onContinue, Runnable onScores, Runnable onSettings, Runnable onQuit) {
-        Image backgroundImage = new Image(MainMenu.class.getResource("/picture/Front/game background, Kai Ouyang.jpg").toExternalForm());
-        setBackground(new Background(new BackgroundImage(
-                backgroundImage,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundRepeat.NO_REPEAT,
-                BackgroundPosition.CENTER,
-                new BackgroundSize(1, 1, true, true, false, true))));
+        setBackground(createMenuBackground());
 
         ImageView bomberman = new ImageView(new Image(MainMenu.class.getResource("/picture/Front/398427898283216518.png").toExternalForm()));
         bomberman.setPreserveRatio(true);
@@ -76,6 +70,21 @@ public class MainMenu extends StackPane {
         menu.getChildren().addAll(mainButtons);
         menu.getChildren().addAll(namePrompt, playerName, startButton, backButton);
         getChildren().addAll(menu, bomberman);
+    }
+
+    static Background createMenuBackground() {
+        Image image = new Image(MainMenu.class.getResource("/picture/Front/game background, Kai Ouyang.jpg").toExternalForm());
+        return new Background(new BackgroundImage(image, BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT,
+                BackgroundPosition.CENTER, new BackgroundSize(1, 1, true, true, false, true)));
+    }
+
+    static ImageView createBombermanDecoration() {
+        ImageView bomberman = new ImageView(new Image(MainMenu.class.getResource("/picture/Front/398427898283216518.png").toExternalForm()));
+        bomberman.setPreserveRatio(true);
+        bomberman.setFitWidth(220);
+        StackPane.setAlignment(bomberman, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(bomberman, new Insets(0, 28, 18, 0));
+        return bomberman;
     }
 
     private void showNameEntry(List<Button> mainButtons, Label prompt, TextField playerName, Button startButton, Button backButton) {

@@ -4,6 +4,8 @@ import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Queue;
 
+import javafx.scene.image.Image;
+
 import component.Enemy;
 import core.input.Direction;
 import model.nonmovable.Wall;
@@ -13,9 +15,12 @@ import model.movable.Player;
 public class Ghost extends Enemy {
     private static final double SPEED = 75;
     private static final int DETECT_RANGE = 5;
+    private static final Image MOVING_IMAGE = new Image(Ghost.class.getResource("/animation/enemy3_animation/moving.gif").toExternalForm());
+    private static final Image DEAD_IMAGE = new Image(Ghost.class.getResource("/animation/enemy3_animation/dead.png").toExternalForm());
 
     public Ghost(double x, double y) {
         super(x, y, SPEED);
+        setAnimationImages(MOVING_IMAGE, DEAD_IMAGE);
     }
 
     @Override

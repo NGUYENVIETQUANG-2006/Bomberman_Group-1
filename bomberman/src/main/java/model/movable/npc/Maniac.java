@@ -3,6 +3,8 @@ package model.movable.npc;
 import java.util.Comparator;
 import java.util.PriorityQueue;
 
+import javafx.scene.image.Image;
+
 import component.Enemy;
 import core.input.Direction;
 import core.map.GameMap;
@@ -16,10 +18,13 @@ public class Maniac extends Enemy {
     private static final int BOMB_RANGE = 1;
     private static final int BOMB_TRIGGER_DISTANCE = 3;
     private static final double BOMB_COOLDOWN = 2.5;
+    private static final Image MOVING_IMAGE = new Image(Maniac.class.getResource("/animation/enemy4_animation/moving.gif").toExternalForm());
+    private static final Image DEAD_IMAGE = new Image(Maniac.class.getResource("/animation/enemy4_animation/dead.png").toExternalForm());
     private double bombCooldown;
 
     public Maniac(double x, double y) {
         super(x, y, SPEED);
+        setAnimationImages(MOVING_IMAGE, DEAD_IMAGE);
     }
 
     @Override
